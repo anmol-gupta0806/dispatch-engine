@@ -38,3 +38,31 @@ def nearby_units(r , x: float , y: float , radius_km : float , count:int | None=
     )
     return [(int(member), dist ) for member , dist in results]
 
+def location_update_bulk(r  ,rows : list[tuple[int,float,float]] , now: int) ->None:
+    if not rows:
+        return
+    geo_values=[]
+    seen={}
+
+    for id,x,y in rows:
+        lat,lng=to_latlang(x,y)
+        geo_values.extend((lng , lat ,str(id)))
+        seen[str(id)]=now
+
+    pipe=r.pipeline(transaction=False)
+    pipe.geoadd(GEO_KEY,geo_values)
+    pipe.hset(SEEN_KEY,mapping=seen)
+    pipe.execute()
+
+        
+def freshness(r, now:int)->dict:
+    seen=r.hgetall(SEEN_KEY)
+    ages=sorted(now-int(t) for t in seen.values())
+    if not ages:
+        return {"units:0"}
+    return{
+        "units" : len(ages),
+        "median": ages[len(ages) // 2],
+        "p95": ages[round(0.95 * (len(ages) - 1))],
+        "max": ages[-1],
+    }

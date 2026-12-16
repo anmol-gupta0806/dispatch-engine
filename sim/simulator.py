@@ -57,6 +57,12 @@ class World:
         unit.free_at=unit.arrives_at+SERVICE_TIME_SECONDS
         unit.request_id=request.id
         unit.status=Unitstatus.BUSY
+        unit.start_x=unit.x
+        unit.start_y=unit.y
+        unit.dest_x=request.x
+        unit.dest_y=request.y
+        unit.depart_at=self.now
+
 
 
         request.assigned_at=self.now
@@ -78,21 +84,21 @@ class World:
                 unit.arrives_at=None
                 unit.x=request.x
                 unit.y=request.y
+            elif unit.arrives_at!=None:
+                self._move(unit)
 
             if unit.free_at!=None and unit.free_at<=self.now:
                 unit.status=Unitstatus.FREE
                 unit.request_id=None
                 unit.free_at=None
 
-                
+    def _move(self , unit : Unit) -> None:
+        duration = unit.arrives_at-unit.depart_at
+        if duration>0 :
+            progress=(self.now-unit.depart_at)/duration
+        else:
+            progress=1
+        progress=min(max(0.0,progress),1.0)
 
-
-
-    
-        
-
-
-        
-
-
-
+        unit.x=unit.start_x+(progress*(unit.dest_x-unit.start_x))
+        unit.y=unit.start_y+(progress*(unit.dest_y-unit.start_y))

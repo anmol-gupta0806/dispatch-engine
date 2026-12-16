@@ -42,7 +42,7 @@ if __name__=="__main__":
         print(summary)
         rows.append(table_row(n, summary))
 
-    with open("RESULTS.md", "w") as f:
+    with open("RESULTS.md", "a") as f:
         f.write(header + "\n".join(rows) + "\n")
 
     print("saved RESULTS.md")
