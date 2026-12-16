@@ -37,3 +37,12 @@ units Redis is ~10x faster. Redis agrees with brute force on ~99.5% of queries
 
 Direct Redis writes, no HTTP layer yet. Batching matters: one unbatched call per ping
 was ~35x slower in an early test.
+
+## Week 2: HTTP layer (3 runs)
+2,000 pings per run, one sequential client, reused connection, uvicorn without
+--reload, no access log, Redis in Docker on Windows.
+
+| path | pings/s | median (ms) | p95 (ms) |
+|---|---|---|---|
+| HTTP POST /ping | 382-413 | 2.24-2.38 | 3.48-4.26 |
+| direct update_location | 576-738 | 1.30-1.57 | 1.75-2.76 |
