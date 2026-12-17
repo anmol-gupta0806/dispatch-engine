@@ -45,4 +45,15 @@ was ~35x slower in an early test.
 | path | pings/s | median (ms) | p95 (ms) |
 |---|---|---|---|
 | HTTP POST /ping | 382-413 | 2.24-2.38 | 3.48-4.26 |
-| direct update_location | 576-738 | 1.30-1.57 | 1.75-2.76 |
+| direct update_location | 576-738 | 1.30-1.57 | 1.75-2.76 |# Results
+
+Settings: 8 simulated hours, 2 requests/min, seed 1. Waits in seconds.
+
+| method | units | created | completed | waiting | in transit | avg | p95 | max |
+|---|---|---|---|---|---|---|---|---|
+| nearest | 30 | 971 | 556 | 390 | 25 | 5617 | 11120 | 12166 |
+| nearest | 35 | 971 | 724 | 219 | 28 | 2644 | 6958 | 8007 |
+| nearest | 38 | 971 | 919 | 20 | 32 | 470 | 1351 | 2727 |
+| nearest | 40 | 971 | 961 | 0 | 10 | 299 | 669 | 1753 |
+| nearest | 45 | 971 | 961 | 0 | 10 | 246 | 551 | 1263 |
+| nearest | 60 | 971 | 963 | 0 | 8 | 178 | 365 | 577 |

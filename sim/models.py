@@ -15,10 +15,10 @@ class Unit:
     request_id : int | None = None
     arrives_at : int | None = None
     free_at : int | None = None
-    start_x : int | None = None
-    start_y : int | None = None
-    dest_x : int | None = None
-    dest_y : int | None = None
+    start_x : float | None = None 
+    start_y : float | None = None
+    dest_x : float | None = None
+    dest_y : float | None = None
     depart_at : int | None=None
 
 @dataclass

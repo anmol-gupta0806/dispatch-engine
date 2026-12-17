@@ -1,32 +1,37 @@
 from sim.models import Unit,Unitstatus,Request
 from sim.geo import dist , travel_time
 import random
+from sim.traffic import zone_travel_time , Zone
+
 MAP_SIZE_KM = 20
 SERVICE_TIME_SECONDS=300
 TRAVEL_SPEED_KMH=30
 
 class World:
-    def __init__(self , num_units : int ,request_rate_per_min : float=2.0 , seed : int = 42):
+    def __init__(self , num_units : int ,request_rate_per_min : float=2.0 ,
+                  seed : int = 42,zones : list[Zone] | None = None):
+        
         self.unit_rng=random.Random(seed)
         self.request_rng=random.Random(seed+1)
-        self.now=0;
+        self.now=0
         self.units : list[Unit]=[]
         self.requests : list[Request] = []
         self.request_rate_per_second=request_rate_per_min/60
 
         self._spawn_units(num_units)
         self.next_request_at=self.request_rng.expovariate(self.request_rate_per_second)
+        self.zones=zones if zones is not None else []
         
 
     def _spawn_units(self , num_units : int) ->None:
         for i in range(num_units):
                 
-            unit_counter=Unit(
+            unit=Unit(
                 id=i,
                 x=self.unit_rng.uniform(0,MAP_SIZE_KM),
                 y=self.unit_rng.uniform(0,MAP_SIZE_KM)
             )
-            self.units.append(unit_counter)
+            self.units.append(unit)
     def tick(self) -> None:
         self.now+=1
         self._update_units()
@@ -51,7 +56,7 @@ class World:
             raise ValueError (f"request {request.id} is occupied")
         
         distance=dist(unit.x , unit.y , request.x , request.y)
-        time_needed=travel_time(distance , TRAVEL_SPEED_KMH)
+        time_needed=zone_travel_time(unit.x , unit.y , request.x , request.y,self.zones , TRAVEL_SPEED_KMH)
 
         unit.arrives_at=self.now+time_needed
         unit.free_at=unit.arrives_at+SERVICE_TIME_SECONDS
@@ -66,7 +71,6 @@ class World:
 
 
         request.assigned_at=self.now
-        # request.arrived_at=self.now+time_needed
 
     def free_units(self) -> list[Unit]:
         return [u for u in self.units if u.status==Unitstatus.FREE]
@@ -102,3 +106,5 @@ class World:
 
         unit.x=unit.start_x+(progress*(unit.dest_x-unit.start_x))
         unit.y=unit.start_y+(progress*(unit.dest_y-unit.start_y))
+
+    
